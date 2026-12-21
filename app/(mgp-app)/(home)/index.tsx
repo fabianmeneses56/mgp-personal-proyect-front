@@ -13,6 +13,7 @@ import * as Haptics from "expo-haptics";
 import { useCategories } from "@/presentation/categories/hooks/useCategories";
 import EmptyState from "@/presentation/common/components/EmptyState";
 import ErrorState from "@/presentation/common/components/ErrorState";
+import MobilityHomeCard from "@/presentation/mobility/components/MobilityHomeCard";
 import { Fonts } from "@/presentation/theme/fonts";
 import { ThemedText } from "@/presentation/theme/components/themed-text";
 import { useThemeColors } from "@/presentation/theme/hooks/use-theme-colors";
@@ -140,6 +141,8 @@ const HomeScreen = () => {
                 </View>
               </View>
             </View>
+
+            <MobilityHomeCard />
 
             <View style={styles.sectionHeader}>
               <ThemedText type="subtitle">Explora categorias</ThemedText>

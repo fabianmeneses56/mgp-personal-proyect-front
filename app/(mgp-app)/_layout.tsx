@@ -7,6 +7,7 @@ import LogoutIconButton from "@/presentation/auth/components/LogoutIconButton";
 import { useAuthStore } from "@/presentation/auth/store/useAuthStore";
 import AddNewButton from "@/presentation/common/components/AddNewButton";
 import DeleteExerciseHeaderButton from "@/presentation/exercises/components/DeleteExerciseHeaderButton";
+import MobilityUploadHeaderButton from "@/presentation/mobility/components/MobilityUploadHeaderButton";
 import { Fonts } from "@/presentation/theme/fonts";
 import { useThemeColors } from "@/presentation/theme/hooks/use-theme-colors";
 
@@ -141,6 +142,14 @@ const CheckAuthenticationLayout = () => {
           name="activity"
           options={{
             title: "Actividad",
+          }}
+        />
+
+        <Stack.Screen
+          name="mobility"
+          options={{
+            title: "Movilidad",
+            headerRight: () => <MobilityUploadHeaderButton />,
           }}
         />
 
