@@ -149,6 +149,39 @@ but with tag-based releases it rebuilt the same code minutes before the release
 build, against the same production API, and nobody installed the result. It was
 removed in spec 14 and is recoverable from git history.
 
+## Web app (`web/`)
+
+A separate Vite + React + TypeScript project (not Expo Web) where the user keeps a
+monthly follow-up: date, diet / InBody / routine PDFs and comments. It signs in with
+the same account as the mobile app but shows none of its workout data. See
+`specs/17-version-web-seguimiento.md`.
+
+```bash
+cd web
+npm install
+cp .env.example .env.development   # then set API_PROXY_TARGET to the dev backend
+npm run dev                        # also: build, lint, typecheck, test (Vitest)
+```
+
+- It has its own `package.json`, lockfile, ESLint config and CI job. The root
+  `tsconfig.json`, `eslint.config.js` and `jest.config.js` exclude `web/`, and
+  `@/*` maps to `web/src/*` inside it.
+- Same layers as the mobile app: `src/app` (routes and screens), `src/core`,
+  `src/presentation`, `src/helpers`. Styling is CSS Modules plus the variables in
+  `src/presentation/theme/tokens.css`.
+- `tokens.css` is a copy of `constants/palette.ts`. When a color changes there, change
+  it here too: `tokens.test.ts` fails otherwise. `palette.ts` must not import
+  `react-native`, or that test can't load it.
+- Tracking records use `/tracking-records`; creating and editing send
+  `multipart/form-data`. `src/core/tracking/tracking-record.mapper.ts` converts between
+  the backend's shape and the web's (`comments` is `null` there, `""` here). To remove a
+  PDF, `PATCH` lists it in `removeFiles`; `POST` rejects that field.
+- Record dates are `"YYYY-MM-DD"` strings. Use `src/helpers/dates.ts`, never
+  `new Date("YYYY-MM-DD")`, which shows the previous day in the Americas.
+- In development Vite proxies `/api`, so CORS never shows up; in production the
+  backend must allow the web's domain.
+- `react-router` stays on 7 and `jsdom` on 29: newer majors need Node ≥ 22.22.
+
 ## Architecture
 
 The codebase follows a layered structure that cuts across `core/`, `presentation/`, and `app/`:
@@ -179,8 +212,8 @@ call. Reference tokens by their canonical name (`colors.textMuted`) — don't al
 into local variables. The returned object is a module-level constant, so it is stable as
 a `useMemo`/`useCallback` dependency.
 
-In `constants/theme.ts` the `light` object defines the shape: `ThemeColors` is derived
-from it and `dark` is typed with it, so a token missing from either scheme fails to
+In `constants/palette.ts` (re-exported by `constants/theme.ts`) the `light` object
+defines the shape: `ThemeColors` is derived from it and `dark` is typed with it, so a token missing from either scheme fails to
 compile.
 
 `useThemeColor(props, token)` remains only for the `light`/`dark` prop override, used

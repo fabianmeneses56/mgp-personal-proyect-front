@@ -6,6 +6,9 @@ module.exports = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
   },
+  // `web/` is a separate Vite project with its own dependencies and Vitest suite.
+  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/web/"],
+  modulePathIgnorePatterns: ["<rootDir>/web/"],
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   // jest-expo compiles for Metro's bundler-specific dynamic import, which Jest's
   // CommonJS runtime can't execute. This plugin rewrites `import()` to `require()`
