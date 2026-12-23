@@ -1,0 +1,28 @@
+export const TRACKING_FILE_KINDS = ["diet", "inbody", "routine"] as const;
+export type TrackingFileKind = (typeof TRACKING_FILE_KINDS)[number];
+
+export const TRACKING_FILE_LABELS: Record<TrackingFileKind, string> = {
+  diet: "Dieta",
+  inbody: "InBody",
+  routine: "Rutina",
+};
+
+export interface TrackingFile {
+  url: string;
+  fileName?: string;
+}
+
+export interface TrackingRecord {
+  id: string;
+  /** "YYYY-MM-DD", with no time so it never shifts a day between timezones. */
+  date: string;
+  comments: string;
+  files: Record<TrackingFileKind, TrackingFile | null>;
+}
+
+export interface TrackingRecordInput {
+  date: string;
+  comments: string;
+  /** Missing key: leave as is. `null`: remove. `File`: upload or replace. */
+  files: Partial<Record<TrackingFileKind, File | null>>;
+}
