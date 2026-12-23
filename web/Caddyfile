@@ -1,0 +1,28 @@
+# Servidor de archivos dentro del contenedor. El HTTPS y el proxy de /api los pone
+# el Caddy del VPS (repo mgp-app-backend).
+:80 {
+	root /srv
+	encode
+
+	# Nombres con hash: se pueden cachear para siempre. Si uno no existe responde 404,
+	# no index.html.
+	handle /assets/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Las rutas de React Router no existen en disco: caen en index.html, que no se
+	# cachea para que cada despliegue se vea de inmediato.
+	handle {
+		route {
+			try_files {path} /index.html
+			header /index.html Cache-Control "no-cache"
+			file_server
+		}
+	}
+
+	handle_errors {
+		header -Cache-Control
+		respond "{err.status_code}" {err.status_code}
+	}
+}

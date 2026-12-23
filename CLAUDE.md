@@ -181,8 +181,13 @@ npm run dev                        # also: build, lint, typecheck, test (Vitest)
   first: it is what strips the GPS location, the backend does not.
 - Record dates are `"YYYY-MM-DD"` strings. Use `src/helpers/dates.ts`, never
   `new Date("YYYY-MM-DD")`, which shows the previous day in the Americas.
-- In development Vite proxies `/api`, so CORS never shows up; in production the
-  backend must allow the web's domain.
+- `/api` is always same-origin, so CORS never shows up: Vite proxies it in development
+  and the VPS's Caddy does in production.
+- It is published at `https://seguimiento.<DOMAIN>` on the same VPS as the backend. To
+  deploy, on the VPS: `git pull`, then `cd web && docker compose up -d --build`. There is
+  no automatic deploy. The container (`web/Dockerfile`, `web/Caddyfile`) only serves the
+  static build over the Docker network `edge` as `mgp-web`; the subdomain, HTTPS and the
+  `/api` proxy live in the `Caddyfile` of the `mgp-app-backend` repo.
 - `react-router` stays on 7 and `jsdom` on 29: newer majors need Node ≥ 22.22.
 
 ## Architecture
