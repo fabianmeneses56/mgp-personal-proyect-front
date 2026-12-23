@@ -13,6 +13,8 @@ import { isValidDate, todayAsDateString } from "@/helpers/dates";
 import { Button, ButtonLink } from "@/presentation/common/components/Button";
 import InlineError from "@/presentation/common/components/InlineError";
 import PdfField from "@/presentation/tracking/components/PdfField";
+import PhotosField from "@/presentation/tracking/components/PhotosField";
+import { usePhotoChanges } from "@/presentation/tracking/hooks/usePhotoChanges";
 import { useSaveTrackingRecord } from "@/presentation/tracking/hooks/useTrackingMutations";
 import styles from "./TrackingFormScreen.module.css";
 
@@ -25,6 +27,7 @@ const RecordForm = ({ record }: { record?: TrackingRecord }) => {
   const [comments, setComments] = useState(record?.comments ?? "");
   // Only what changed: a kind that is not here keeps its current PDF.
   const [files, setFiles] = useState<TrackingRecordInput["files"]>({});
+  const photos = usePhotoChanges(record?.photos);
   const [dateError, setDateError] = useState<string | null>(null);
 
   const title = record ? "Editar registro" : "Nuevo registro";
@@ -45,7 +48,13 @@ const RecordForm = ({ record }: { record?: TrackingRecord }) => {
     }
     setDateError(null);
     save.mutate(
-      { date, comments: comments.trim(), files },
+      {
+        date,
+        comments: comments.trim(),
+        files,
+        newPhotos: photos.newPhotos,
+        removedPhotoIds: photos.removedPhotoIds,
+      },
       {
         onSuccess: ({ id }) => navigate(`/registros/${id}`, { replace: true }),
       },
@@ -89,6 +98,11 @@ const RecordForm = ({ record }: { record?: TrackingRecord }) => {
           ))}
         </fieldset>
 
+        <fieldset className={styles.fileList}>
+          <legend className={styles.label}>Fotos del cuerpo (opcionales)</legend>
+          <PhotosField photos={photos} disabled={save.isPending} />
+        </fieldset>
+
         <div>
           <label className={styles.label} htmlFor="comments">
             Comentarios (opcional)
@@ -112,7 +126,7 @@ const RecordForm = ({ record }: { record?: TrackingRecord }) => {
           >
             Cancelar
           </ButtonLink>
-          <Button type="submit" disabled={save.isPending}>
+          <Button type="submit" disabled={save.isPending || !photos.canSave}>
             {save.isPending ? "Guardando…" : "Guardar"}
           </Button>
         </div>

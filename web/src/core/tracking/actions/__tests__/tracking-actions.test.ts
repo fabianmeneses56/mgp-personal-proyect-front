@@ -10,6 +10,9 @@ import { updateTrackingRecord } from "../update-tracking-record.action";
 
 const pdf = (name: string) =>
   new File(["%PDF"], name, { type: "application/pdf" });
+const photo = (name: string) => new File(["x"], name, { type: "image/jpeg" });
+
+const noPhotoChanges = { newPhotos: [], removedPhotoIds: [] };
 
 const apiRecord = {
   id: "r1",
@@ -20,6 +23,7 @@ const apiRecord = {
     inbody: null,
     routine: null,
   },
+  photos: [{ id: "p1", url: "https://files.test/1.jpg" }],
 };
 
 const sentFields = (data: unknown) =>
@@ -85,6 +89,7 @@ describe("createTrackingRecord", () => {
       comments: "",
       // A PDF picked and then removed in the form.
       files: { diet: pdf("d.pdf"), routine: null },
+      ...noPhotoChanges,
     });
 
     // The backend rejects removeFiles here.
@@ -101,6 +106,7 @@ describe("createTrackingRecord", () => {
       date: "2026-12-22",
       comments: "Buen mes",
       files: {},
+      ...noPhotoChanges,
     });
     expect(sentFields(api.history.post[0].data)).toEqual({
       date: "2026-12-22",
@@ -108,10 +114,34 @@ describe("createTrackingRecord", () => {
     });
   });
 
+  it("sends each photo in order, and never removePhotos", async () => {
+    api.onPost("/tracking-records").reply(201, apiRecord);
+    await createTrackingRecord({
+      date: "2026-12-22",
+      comments: "",
+      files: {},
+      newPhotos: [photo("1.jpg"), photo("2.jpg")],
+      removedPhotoIds: ["p1"],
+    });
+
+    const form = api.history.post[0].data as FormData;
+    expect(form.getAll("photos")).toEqual([
+      expect.objectContaining({ name: "1.jpg" }),
+      expect.objectContaining({ name: "2.jpg" }),
+    ]);
+    // The backend rejects it here.
+    expect(form.has("removePhotos")).toBe(false);
+  });
+
   it("throws the backend's validation message", async () => {
     api.onPost("/tracking-records").reply(400, { message: ["Fecha inválida"] });
     await expect(
-      createTrackingRecord({ date: "x", comments: "", files: {} }),
+      createTrackingRecord({
+        date: "x",
+        comments: "",
+        files: {},
+        ...noPhotoChanges,
+      }),
     ).rejects.toThrow("Fecha inválida");
   });
 });
@@ -126,6 +156,7 @@ describe("updateTrackingRecord", () => {
       date: "2026-12-22",
       comments: "Buen mes",
       files: { diet: null, inbody: pdf("i.pdf"), routine: null },
+      ...noPhotoChanges,
     });
 
     expect(sentFields(api.history.patch[0].data)).toEqual({
@@ -143,10 +174,28 @@ describe("updateTrackingRecord", () => {
       date: "2026-12-22",
       comments: "",
       files: {},
+      ...noPhotoChanges,
     });
     expect(sentFields(api.history.patch[0].data)).toEqual({
       date: "2026-12-22",
       comments: "",
+    });
+  });
+
+  it("sends new photos and the ids of the removed ones", async () => {
+    api.onPatch("/tracking-records/r1").reply(200, apiRecord);
+    await updateTrackingRecord("r1", {
+      date: "2026-12-22",
+      comments: "",
+      files: {},
+      newPhotos: [photo("3.jpg")],
+      removedPhotoIds: ["p1", "p2"],
+    });
+    expect(sentFields(api.history.patch[0].data)).toEqual({
+      date: "2026-12-22",
+      comments: "",
+      photos: expect.objectContaining({ name: "3.jpg" }),
+      removePhotos: "p1,p2",
     });
   });
 
@@ -157,6 +206,7 @@ describe("updateTrackingRecord", () => {
         date: "2026-12-22",
         comments: "",
         files: {},
+        ...noPhotoChanges,
       }),
     ).rejects.toThrow("No existe");
   });

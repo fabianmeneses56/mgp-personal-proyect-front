@@ -3,13 +3,17 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MockAdapter from "axios-mock-adapter";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { mgpApi } from "@/core/api/mgpApi";
+import { shrinkPhoto } from "@/helpers/shrink-photo";
 import { tokenStorage } from "@/helpers/token-storage";
 import { useAuthStore } from "@/presentation/auth/store/useAuthStore";
 import { queryClient } from "@/presentation/common/query-client";
 import { routes } from "../router";
+
+// jsdom can't decode images. Its own test covers it.
+vi.mock("@/helpers/shrink-photo", () => ({ shrinkPhoto: vi.fn() }));
 
 const user = {
   id: "u1",
@@ -20,12 +24,16 @@ const user = {
 };
 const pdf = (name: string) =>
   new File(["%PDF"], name, { type: "application/pdf" });
+const photo = (name: string) => new File(["x"], name, { type: "image/jpeg" });
+const photos = (count: number) =>
+  Array.from({ length: count }, (_, index) => photo(`${index + 1}.jpg`));
 
 const record = {
   id: "r1",
   date: "2026-12-01",
   comments: null,
   files: { diet: null, inbody: null, routine: null },
+  photos: [],
 };
 const file = (name: string) => ({
   url: `https://files.test/${name}`,
@@ -45,6 +53,7 @@ const renderAt = (path: string) => {
 let api: MockAdapter;
 beforeEach(() => {
   api = new MockAdapter(mgpApi);
+  vi.mocked(shrinkPhoto).mockImplementation(async (file) => file);
   tokenStorage.set("t");
   useAuthStore.setState({ status: "authenticated", user });
 });
@@ -189,6 +198,113 @@ describe("tracking", () => {
     expect(
       screen.queryByRole("button", { name: "Rutina" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("uploads the photos that were not removed before saving", async () => {
+    const saved = {
+      ...record,
+      photos: [
+        { id: "p2", url: "https://files.test/2.jpg" },
+        { id: "p1", url: "https://files.test/1.jpg" },
+      ],
+    };
+    api.onPost("/tracking-records").reply(201, saved);
+    api.onGet("/tracking-records/r1").reply(200, saved);
+    renderAt("/registros/nuevo");
+
+    await userEvent.upload(screen.getByLabelText("Agregar fotos"), photos(3));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Quitar foto 2" }),
+    );
+    expect(screen.getAllByRole("img", { name: /^Foto/ })).toHaveLength(2);
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await screen.findByRole("heading", { name: "Fotos" });
+    const form = api.history.post[0].data as FormData;
+    expect(form.getAll("photos").map((sent) => (sent as File).name)).toEqual([
+      "1.jpg",
+      "3.jpg",
+    ]);
+    // The backend's order, each one linked to its full size.
+    expect(
+      screen
+        .getAllByRole("link", { name: /^Foto/ })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["https://files.test/2.jpg", "https://files.test/1.jpg"]);
+  });
+
+  it("removes a saved photo on edit", async () => {
+    const [first, second] = ["p1", "p2"].map((id) => ({
+      id,
+      url: `https://files.test/${id}.jpg`,
+    }));
+    api
+      .onGet("/tracking-records/r1")
+      .replyOnce(200, { ...record, photos: [first, second] });
+    api
+      .onGet("/tracking-records/r1")
+      .reply(200, { ...record, photos: [second] });
+    api
+      .onPatch("/tracking-records/r1")
+      .reply(200, { ...record, photos: [second] });
+    renderAt("/registros/r1/editar");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Quitar foto 1" }),
+    );
+    expect(screen.getByRole("img", { name: "Foto 1" })).toHaveAttribute(
+      "src",
+      second.url,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await screen.findByRole("heading", { name: "Fotos" });
+    expect(Object.fromEntries(api.history.patch[0].data.entries())).toEqual({
+      date: "2026-12-01",
+      comments: "",
+      removePhotos: "p1",
+    });
+  });
+
+  it("does not save more than 10 new photos", async () => {
+    renderAt("/registros/nuevo");
+    await userEvent.upload(screen.getByLabelText("Agregar fotos"), photos(11));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/10 fotos/);
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Quitar foto 1" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  });
+
+  it("keeps the other photos when one can't be read", async () => {
+    vi.mocked(shrinkPhoto).mockRejectedValueOnce(new Error("bad image"));
+    renderAt("/registros/nuevo");
+    await userEvent.upload(screen.getByLabelText("Agregar fotos"), photos(3));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No pudimos leer una de las fotos.",
+    );
+    await waitFor(() =>
+      expect(screen.getAllByRole("img", { name: /^Foto/ })).toHaveLength(2),
+    );
+  });
+
+  it("can't be saved while the photos are being prepared", async () => {
+    let finish = () => {};
+    vi.mocked(shrinkPhoto).mockImplementationOnce(
+      (file) => new Promise((resolve) => (finish = () => resolve(file))),
+    );
+    renderAt("/registros/nuevo");
+    await userEvent.upload(screen.getByLabelText("Agregar fotos"), photos(1));
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+
+    finish();
+    await screen.findByRole("img", { name: "Foto 1" });
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled(),
+    );
   });
 
   it("deletes only after confirming", async () => {

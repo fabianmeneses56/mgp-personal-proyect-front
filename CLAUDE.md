@@ -152,7 +152,7 @@ removed in spec 14 and is recoverable from git history.
 ## Web app (`web/`)
 
 A separate Vite + React + TypeScript project (not Expo Web) where the user keeps a
-monthly follow-up: date, diet / InBody / routine PDFs and comments. It signs in with
+monthly follow-up: date, diet / InBody / routine PDFs, body photos and comments. It signs in with
 the same account as the mobile app but shows none of its workout data. See
 `specs/17-version-web-seguimiento.md`.
 
@@ -176,6 +176,9 @@ npm run dev                        # also: build, lint, typecheck, test (Vitest)
   `multipart/form-data`. `src/core/tracking/tracking-record.mapper.ts` converts between
   the backend's shape and the web's (`comments` is `null` there, `""` here). To remove a
   PDF, `PATCH` lists it in `removeFiles`; `POST` rejects that field.
+- Body photos go in `photos` (repeated, 10 per request) and are removed with
+  `removePhotos` (`PATCH` only). Always pass them through `src/helpers/shrink-photo.ts`
+  first: it is what strips the GPS location, the backend does not.
 - Record dates are `"YYYY-MM-DD"` strings. Use `src/helpers/dates.ts`, never
   `new Date("YYYY-MM-DD")`, which shows the previous day in the Americas.
 - In development Vite proxies `/api`, so CORS never shows up; in production the

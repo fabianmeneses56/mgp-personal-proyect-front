@@ -15,6 +15,10 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.open = false;
 };
 
+// Nor object URLs, used to preview photos before uploading them.
+URL.createObjectURL = () => "blob:preview";
+URL.revokeObjectURL = () => {};
+
 // jsdom has no matchMedia either. No match = desktop, where PDFs are embedded.
 window.matchMedia = (media: string) =>
   ({

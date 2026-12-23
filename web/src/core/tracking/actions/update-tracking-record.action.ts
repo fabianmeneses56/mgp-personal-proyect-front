@@ -23,6 +23,9 @@ export const updateTrackingRecord = async (
     (kind) => input.files[kind] === null,
   );
   if (removed.length) form.append("removeFiles", removed.join(","));
+  if (input.removedPhotoIds.length) {
+    form.append("removePhotos", input.removedPhotoIds.join(","));
+  }
 
   try {
     const { data } = await mgpApi.patch<TrackingRecordResponse>(
