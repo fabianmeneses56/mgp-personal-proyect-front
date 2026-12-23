@@ -1,0 +1,19 @@
+# Web de seguimiento. Uso, desde web/: docker compose up -d --build
+# Caddy (en mgp-app-backend) publica seguimiento.{$DOMAIN} -> mgp-web:80 por la red externa "edge".
+name: mgp-web
+
+services:
+  web:
+    build: .
+    image: mgp-web
+    restart: unless-stopped
+    expose:
+      - '80'
+    networks:
+      edge:
+        aliases:
+          - mgp-web
+
+networks:
+  edge:
+    external: true
