@@ -22,6 +22,7 @@ con comentarios.
 - Historial del más reciente al más antiguo. Puede haber varios registros en un mes.
 - Crear, editar y eliminar registros. Solo la fecha es obligatoria.
 - Ver los PDF dentro de la página, o en otra pestaña desde el celular.
+- Fotos del cuerpo: agregar varias, quitarlas y verlas en el detalle.
 - Los colores y la tipografía de la app, en claro y oscuro según el sistema.
 - `constants/palette.ts`: la paleta se separa de `constants/theme.ts` para que la
   web pueda compararse con ella sin cargar `react-native`.
@@ -43,11 +44,17 @@ interface TrackingFile {
   fileName?: string;
 }
 
+interface TrackingPhoto {
+  id: string;
+  url: string;
+}
+
 interface TrackingRecord {
   id: string;
   date: string; // "YYYY-MM-DD"
   comments: string;
   files: Record<TrackingFileKind, TrackingFile | null>;
+  photos: TrackingPhoto[]; // en el orden guardado
 }
 
 interface TrackingRecordInput {
@@ -55,6 +62,8 @@ interface TrackingRecordInput {
   comments: string;
   // ausente = sin cambios · null = quitar · File = subir o reemplazar
   files: Partial<Record<TrackingFileKind, File | null>>;
+  newPhotos: File[];
+  removedPhotoIds: string[]; // solo al editar
 }
 ```
 
@@ -89,6 +98,10 @@ comentario; la conversión está en `web/src/core/tracking/tracking-record.mappe
   peso para algo que el navegador ya hace.
 - **Sí:** máximo 5 MB por PDF, el mismo límite del backend. La web lo valida antes de
   enviar.
+- **Sí:** la web reduce cada foto a 2000 px y la convierte a JPEG antes de subirla. Así
+  no llega al límite de 5 MB y pierde la ubicación GPS, que el backend no elimina.
+- **Sí:** las fotos se procesan una por una, para no agotar la memoria de un celular. Si
+  una no se puede leer, las demás se agregan igual.
 
 ## Riesgos
 
@@ -109,7 +122,7 @@ del usuario autenticado.
 | `GET`    | `/api/tracking-records/:id` | `200`, el registro                        |
 | `POST`   | `/api/tracking-records`     | `201`, el registro creado                 |
 | `PATCH`  | `/api/tracking-records/:id` | `200`, el registro actualizado            |
-| `DELETE` | `/api/tracking-records/:id` | `204`; elimina también sus PDF            |
+| `DELETE` | `/api/tracking-records/:id` | `204`; elimina también sus archivos       |
 
 `POST` y `PATCH` reciben `multipart/form-data`:
 
@@ -119,7 +132,10 @@ del usuario autenticado.
 | `comments`                  | Opcional          | Opcional; vacío lo borra               |
 | `diet`, `inbody`, `routine` | Opcionales        | Opcionales; reemplazan al anterior     |
 | `removeFiles`               | No se acepta (400)| Opcional; p. ej. `diet,routine`        |
+| `photos` (una vez por foto) | Opcional          | Opcional; se añaden al final           |
+| `removePhotos`              | No se acepta (400)| Opcional; `id1,id2`                    |
 
 - Errores: `400` datos o `:id` inválidos, `401` sesión, `404` no existe o es de otro
-  usuario, `413` PDF de más de 5 MB, `429` más de 100 peticiones por minuto.
+  usuario, `413` archivo de más de 5 MB, `429` más de 100 peticiones por minuto.
+- Fotos: JPEG, PNG o WebP, máximo 10 por petición. Si no, `400`.
 - Las URL de los PDF no caducan.

@@ -12,6 +12,7 @@ import { formatDate } from "@/helpers/dates";
 import { Button, ButtonLink } from "@/presentation/common/components/Button";
 import ConfirmDialog from "@/presentation/common/components/ConfirmDialog";
 import PdfViewer from "@/presentation/tracking/components/PdfViewer";
+import PhotoGallery from "@/presentation/tracking/components/PhotoGallery";
 import { useDeleteTrackingRecord } from "@/presentation/tracking/hooks/useTrackingMutations";
 import styles from "./TrackingDetailScreen.module.css";
 
@@ -55,11 +56,12 @@ const RecordDetail = ({ record }: { record: TrackingRecord }) => {
       )}
 
       <PdfViewer files={record.files} />
+      <PhotoGallery photos={record.photos} />
 
       {isConfirming && (
         <ConfirmDialog
           title="Eliminar registro"
-          message={`¿Seguro que quieres eliminar el registro del ${date} y sus PDF? No se puede deshacer.`}
+          message={`¿Seguro que quieres eliminar el registro del ${date} con sus PDF y fotos? No se puede deshacer.`}
           confirmText="Sí, eliminar"
           isPending={deletion.isPending}
           error={deletion.error?.message}

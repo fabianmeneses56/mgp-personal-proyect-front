@@ -12,12 +12,19 @@ export interface TrackingFile {
   fileName?: string;
 }
 
+export interface TrackingPhoto {
+  id: string;
+  url: string;
+}
+
 export interface TrackingRecord {
   id: string;
   /** "YYYY-MM-DD", with no time so it never shifts a day between timezones. */
   date: string;
   comments: string;
   files: Record<TrackingFileKind, TrackingFile | null>;
+  /** In the order they were saved. */
+  photos: TrackingPhoto[];
 }
 
 export interface TrackingRecordInput {
@@ -25,4 +32,8 @@ export interface TrackingRecordInput {
   comments: string;
   /** Missing key: leave as is. `null`: remove. `File`: upload or replace. */
   files: Partial<Record<TrackingFileKind, File | null>>;
+  /** Added after the ones the record already has. */
+  newPhotos: File[];
+  /** Only when updating: a new record has no saved photos. */
+  removedPhotoIds: string[];
 }

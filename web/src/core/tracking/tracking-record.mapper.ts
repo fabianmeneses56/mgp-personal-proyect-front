@@ -14,7 +14,11 @@ export const toTrackingRecord = (
 ): TrackingRecord => ({ ...record, comments: record.comments ?? "" });
 
 /** The fields that creating and updating a record have in common. */
-export const toFormData = ({ date, files }: TrackingRecordInput): FormData => {
+export const toFormData = ({
+  date,
+  files,
+  newPhotos,
+}: TrackingRecordInput): FormData => {
   const form = new FormData();
   form.append("date", date);
 
@@ -22,5 +26,6 @@ export const toFormData = ({ date, files }: TrackingRecordInput): FormData => {
     const file = files[kind];
     if (file) form.append(kind, file);
   }
+  for (const photo of newPhotos) form.append("photos", photo);
   return form;
 };
