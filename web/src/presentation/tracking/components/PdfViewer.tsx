@@ -1,5 +1,5 @@
-import { useState, useSyncExternalStore } from "react";
-import { IoOpenOutline } from "react-icons/io5";
+import { useState } from "react";
+import { IoGitCompareOutline } from "react-icons/io5";
 
 import {
   TRACKING_FILE_KINDS,
@@ -7,24 +7,20 @@ import {
   TrackingRecord,
 } from "@/core/tracking/interfaces/tracking-record.interface";
 import { EmptyState } from "@/presentation/common/components/States";
+import {
+  NewTabLink,
+  TextLink,
+} from "@/presentation/common/components/TextLink";
+import { useCanEmbedPdf } from "@/presentation/tracking/hooks/useCanEmbedPdf";
+import KindTabs from "./KindTabs";
+import PdfFrame from "./PdfFrame";
 import styles from "./PdfViewer.module.css";
 
-// Mobile browsers show only the first page of an embedded PDF, or nothing.
-const NO_EMBED_QUERY = "(max-width: 720px), (pointer: coarse)";
+interface Props extends Pick<TrackingRecord, "files"> {
+  recordId: string;
+}
 
-const useCanEmbedPdf = () =>
-  useSyncExternalStore(
-    (onChange) => {
-      const media = window.matchMedia(NO_EMBED_QUERY);
-      media.addEventListener("change", onChange);
-      return () => media.removeEventListener("change", onChange);
-    },
-    () =>
-      navigator.pdfViewerEnabled !== false &&
-      !window.matchMedia(NO_EMBED_QUERY).matches,
-  );
-
-const PdfViewer = ({ files }: Pick<TrackingRecord, "files">) => {
+const PdfViewer = ({ recordId, files }: Props) => {
   const canEmbed = useCanEmbedPdf();
   const available = TRACKING_FILE_KINDS.filter((kind) => files[kind]);
   const [selected, setSelected] = useState(available[0]);
@@ -41,48 +37,20 @@ const PdfViewer = ({ files }: Pick<TrackingRecord, "files">) => {
     );
   }
 
-  const label = TRACKING_FILE_LABELS[kind];
-
   return (
     <section aria-label="Documentos">
       <div className={styles.header}>
-        <div className={styles.tabs}>
-          {available.map((option) => (
-            <button
-              key={option}
-              type="button"
-              className={styles.tab}
-              aria-pressed={option === kind}
-              onClick={() => setSelected(option)}
-            >
-              {TRACKING_FILE_LABELS[option]}
-            </button>
-          ))}
+        <KindTabs kinds={available} selected={kind} onSelect={setSelected} />
+        <div className={styles.links}>
+          {canEmbed && (
+            <TextLink to={`/comparar?tipo=${kind}&b=${recordId}`}>
+              Comparar <IoGitCompareOutline size={16} />
+            </TextLink>
+          )}
+          <NewTabLink url={file.url} />
         </div>
-
-        <a
-          className={styles.link}
-          href={file.url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Abrir en otra pestaña <IoOpenOutline size={16} />
-        </a>
       </div>
-
-      {canEmbed ? (
-        <iframe
-          key={file.url}
-          className={styles.frame}
-          src={file.url}
-          title={`PDF de ${label}`}
-        />
-      ) : (
-        <EmptyState
-          title={file.fileName ?? `PDF de ${label}`}
-          description="Ábrelo en otra pestaña para verlo completo."
-        />
-      )}
+      <PdfFrame file={file} title={`PDF de ${TRACKING_FILE_LABELS[kind]}`} />
     </section>
   );
 };

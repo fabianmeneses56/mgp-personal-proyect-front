@@ -7,41 +7,7 @@
   margin-bottom: 14px;
 }
 
-.tabs {
+.links {
   display: flex;
-  gap: 8px;
-}
-
-.tab {
-  padding: 8px 16px;
-  border: 1px solid var(--color-surface-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.tab[aria-pressed="true"] {
-  border-color: transparent;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-primary);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.frame {
-  display: block;
-  width: 100%;
-  height: max(480px, calc(100dvh - 180px));
-  border: 1px solid var(--color-surface-border-strong);
-  border-radius: 20px;
-  background: var(--color-surface);
+  gap: 20px;
 }

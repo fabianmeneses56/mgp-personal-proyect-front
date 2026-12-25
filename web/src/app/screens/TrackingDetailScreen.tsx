@@ -1,11 +1,8 @@
 import { useState } from "react";
-import {
-  IoChevronBack,
-  IoCreateOutline,
-  IoTrashOutline,
-} from "react-icons/io5";
-import { Link, useNavigate, useParams } from "react-router";
+import { IoCreateOutline, IoTrashOutline } from "react-icons/io5";
+import { useNavigate, useParams } from "react-router";
 
+import BackLink from "@/app/BackLink";
 import RecordLoader from "@/app/RecordLoader";
 import { TrackingRecord } from "@/core/tracking/interfaces/tracking-record.interface";
 import { formatDate } from "@/helpers/dates";
@@ -63,8 +60,8 @@ const RecordDetail = ({ record }: { record: TrackingRecord }) => {
         </section>
       )}
 
-      <PdfViewer files={record.files} />
-      <PhotoGallery photos={record.photos} />
+      <PdfViewer recordId={record.id} files={record.files} />
+      <PhotoGallery recordId={record.id} photos={record.photos} />
 
       {isConfirming && (
         <ConfirmDialog
@@ -89,9 +86,7 @@ const TrackingDetailScreen = () => {
 
   return (
     <>
-      <Link to="/" className={styles.back}>
-        <IoChevronBack size={16} /> Tu seguimiento
-      </Link>
+      <BackLink />
       <RecordLoader id={id}>
         {(record) => <RecordDetail key={record.id} record={record} />}
       </RecordLoader>
