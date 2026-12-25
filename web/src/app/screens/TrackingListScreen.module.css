@@ -12,6 +12,10 @@
   color: var(--color-text-muted);
 }
 
+.listTitle {
+  margin-bottom: 14px;
+}
+
 .list {
   display: flex;
   flex-direction: column;

@@ -24,6 +24,7 @@ const apiRecord = {
     routine: null,
   },
   photos: [{ id: "p1", url: "https://files.test/1.jpg" }],
+  inbodyValues: null,
 };
 
 const sentFields = (data: unknown) =>

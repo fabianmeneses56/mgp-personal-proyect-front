@@ -1,3 +1,5 @@
+import { InbodyValues } from "@/core/tracking/interfaces/inbody.interface";
+
 export const TRACKING_FILE_KINDS = ["diet", "inbody", "routine"] as const;
 export type TrackingFileKind = (typeof TRACKING_FILE_KINDS)[number];
 
@@ -25,6 +27,8 @@ export interface TrackingRecord {
   files: Record<TrackingFileKind, TrackingFile | null>;
   /** In the order they were saved. */
   photos: TrackingPhoto[];
+  /** Typed by the user from the InBody sheet, never read from the PDF. */
+  inbodyValues: InbodyValues | null;
 }
 
 export interface TrackingRecordInput {
@@ -36,4 +40,6 @@ export interface TrackingRecordInput {
   newPhotos: File[];
   /** Only when updating: a new record has no saved photos. */
   removedPhotoIds: string[];
+  /** Missing: leave as is. `null`: remove. */
+  inbodyValues?: InbodyValues | null;
 }

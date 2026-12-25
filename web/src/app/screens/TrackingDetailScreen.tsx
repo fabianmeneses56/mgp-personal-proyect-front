@@ -11,6 +11,7 @@ import { TrackingRecord } from "@/core/tracking/interfaces/tracking-record.inter
 import { formatDate } from "@/helpers/dates";
 import { Button, ButtonLink } from "@/presentation/common/components/Button";
 import ConfirmDialog from "@/presentation/common/components/ConfirmDialog";
+import InbodyBodies from "@/presentation/tracking/components/inbody/InbodyBodies";
 import PdfViewer from "@/presentation/tracking/components/PdfViewer";
 import PhotoGallery from "@/presentation/tracking/components/PhotoGallery";
 import { useDeleteTrackingRecord } from "@/presentation/tracking/hooks/useTrackingMutations";
@@ -52,6 +53,13 @@ const RecordDetail = ({ record }: { record: TrackingRecord }) => {
         <section className={styles.comments}>
           <p className={styles.commentsLabel}>Comentarios</p>
           <p className={styles.commentsText}>{record.comments}</p>
+        </section>
+      )}
+
+      {record.inbodyValues && (
+        <section className={styles.inbody}>
+          <h2>InBody</h2>
+          <InbodyBodies values={record.inbodyValues} />
         </section>
       )}
 

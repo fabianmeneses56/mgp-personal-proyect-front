@@ -1,0 +1,106 @@
+.map {
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.grid {
+  display: grid;
+  grid-template:
+    "leftArm figure rightArm" auto
+    "leftLeg figure rightLeg" auto
+    "trunk trunk trunk" auto
+    / minmax(0, 1fr) minmax(0, 150px) minmax(0, 1fr);
+  gap: 16px 12px;
+}
+
+.figure {
+  grid-area: figure;
+}
+
+.figure svg {
+  display: block;
+  width: 100%;
+}
+
+/* Next to the shoulders and the thighs of the figure. */
+.leftArm,
+.rightArm {
+  padding-top: 24%;
+}
+
+.leftArm {
+  grid-area: leftArm;
+}
+
+.rightArm {
+  grid-area: rightArm;
+}
+
+.trunk {
+  grid-area: trunk;
+}
+
+.leftLeg {
+  grid-area: leftLeg;
+}
+
+.rightLeg {
+  grid-area: rightLeg;
+}
+
+@media (max-width: 599px) {
+  .noFigure {
+    grid-template:
+      "leftArm rightArm"
+      "leftLeg rightLeg"
+      "trunk trunk"
+      / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .noFigure .figure {
+    display: none;
+  }
+
+  .noFigure .leftArm,
+  .noFigure .rightArm {
+    padding-top: 0;
+  }
+}

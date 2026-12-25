@@ -1,0 +1,23 @@
+/* Web only, so they are not in tokens.css. One hue per analysis: the higher the
+   level, the further the color is from the background. */
+:root {
+  --inbody-empty: #d9dbe1;
+  --inbody-lean-low: #98a3fa;
+  --inbody-lean-normal: #6b79f6;
+  --inbody-lean-high: #2f3cc0;
+  --inbody-fat-low: #eb9660;
+  --inbody-fat-normal: #dd6b2a;
+  --inbody-fat-high: #96390b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --inbody-empty: #34363e;
+    --inbody-lean-low: #4a54a8;
+    --inbody-lean-normal: #7d8bff;
+    --inbody-lean-high: #c6ccff;
+    --inbody-fat-low: #94481c;
+    --inbody-fat-normal: #e67b38;
+    --inbody-fat-high: #ffc9a3;
+  }
+}

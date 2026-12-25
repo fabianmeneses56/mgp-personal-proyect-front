@@ -13,6 +13,7 @@ import {
   ErrorState,
   LoadingState,
 } from "@/presentation/common/components/States";
+import InbodySummary from "@/presentation/tracking/components/inbody/InbodySummary";
 import { useTrackingRecords } from "@/presentation/tracking/hooks/useTrackingRecords";
 import styles from "./TrackingListScreen.module.css";
 
@@ -45,13 +46,17 @@ const TrackingListScreen = () => {
   const renderContent = () => {
     if (records?.length) {
       return (
-        <ul className={styles.list}>
-          {records.map((record) => (
-            <li key={record.id}>
-              <RecordCard record={record} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <InbodySummary records={records} />
+          <h2 className={styles.listTitle}>Registros</h2>
+          <ul className={styles.list}>
+            {records.map((record) => (
+              <li key={record.id}>
+                <RecordCard record={record} />
+              </li>
+            ))}
+          </ul>
+        </>
       );
     }
     if (records) {
