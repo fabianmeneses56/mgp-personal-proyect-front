@@ -1,0 +1,72 @@
+/* Wider than the rest of the app: two PDFs don't fit in its 1000px. */
+.wide {
+  margin-inline: calc(50% - min(800px, 50vw - 20px));
+}
+
+.title {
+  margin-bottom: 16px;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.selectBox {
+  position: relative;
+}
+
+/* Safari ignores the height of a select that keeps its native look. */
+.select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 40px 0 14px;
+  border: 1px solid var(--color-surface-border-strong);
+  border-radius: 14px;
+  appearance: none;
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.select option {
+  background: var(--color-background);
+}
+
+.selectIcon {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: 14px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.empty {
+  margin-top: 20px;
+}
+
+@media (max-width: 720px) {
+  .sides {
+    gap: 12px;
+  }
+
+  /* The cards that replace the PDFs need the full width; photos don't. */
+  .stacked {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .selectBox {
+    width: 100%;
+  }
+}

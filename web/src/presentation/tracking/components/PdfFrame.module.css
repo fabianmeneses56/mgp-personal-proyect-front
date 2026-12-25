@@ -1,0 +1,8 @@
+.frame {
+  display: block;
+  width: 100%;
+  height: max(480px, calc(100dvh - 180px));
+  border: 1px solid var(--color-surface-border-strong);
+  border-radius: 20px;
+  background: var(--color-surface);
+}

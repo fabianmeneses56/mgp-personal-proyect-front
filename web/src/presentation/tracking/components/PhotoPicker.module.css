@@ -1,0 +1,53 @@
+.open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* The whole photo, never cropped: both sides must be comparable. The height
+   leaves room on the screen for the thumbnails below. */
+.photo {
+  display: block;
+  width: 100%;
+  height: max(360px, calc(100dvh - 400px));
+  border: 1px solid var(--color-surface-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  object-fit: contain;
+}
+
+.thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.thumbnail {
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: none;
+}
+
+.thumbnail[aria-pressed="true"] {
+  border-color: var(--color-primary);
+}
+
+.thumbnail img {
+  display: block;
+  width: 48px;
+  height: 64px;
+  object-fit: cover;
+}
+
+@media (max-width: 720px) {
+  .photo {
+    height: 64vw;
+  }
+}
