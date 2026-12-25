@@ -1,4 +1,4 @@
-import { IoAdd, IoChevronForward } from "react-icons/io5";
+import { IoAdd, IoChevronForward, IoGitCompareOutline } from "react-icons/io5";
 import { Link } from "react-router";
 
 import {
@@ -83,9 +83,16 @@ const TrackingListScreen = () => {
             Dieta, InBody y rutina de cada mes.
           </p>
         </div>
-        <ButtonLink to="/registros/nuevo">
-          <IoAdd size={20} /> Nuevo registro
-        </ButtonLink>
+        <div className={styles.actions}>
+          {records && records.length > 1 && (
+            <ButtonLink to="/comparar" variant="secondary">
+              <IoGitCompareOutline size={18} /> Comparar
+            </ButtonLink>
+          )}
+          <ButtonLink to="/registros/nuevo">
+            <IoAdd size={20} /> Nuevo registro
+          </ButtonLink>
+        </div>
       </div>
       {renderContent()}
     </>

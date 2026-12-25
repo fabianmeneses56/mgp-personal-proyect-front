@@ -7,6 +7,15 @@ export const TRACKING_FILE_LABELS: Record<TrackingFileKind, string> = {
   routine: "Rutina",
 };
 
+/** What can be compared between two records. */
+export const COMPARISON_KINDS = [...TRACKING_FILE_KINDS, "photos"] as const;
+export type ComparisonKind = (typeof COMPARISON_KINDS)[number];
+
+export const COMPARISON_LABELS: Record<ComparisonKind, string> = {
+  ...TRACKING_FILE_LABELS,
+  photos: "Fotos",
+};
+
 export interface TrackingFile {
   url: string;
   fileName?: string;

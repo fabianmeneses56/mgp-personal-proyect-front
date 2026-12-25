@@ -225,11 +225,11 @@ describe("tracking", () => {
       "1.jpg",
       "3.jpg",
     ]);
-    // The backend's order, each one linked to its full size.
+    // The backend's order.
     expect(
       screen
-        .getAllByRole("link", { name: /^Foto/ })
-        .map((link) => link.getAttribute("href")),
+        .getAllByRole("button", { name: /^Ver foto/ })
+        .map((button) => button.querySelector("img")?.getAttribute("src")),
     ).toEqual(["https://files.test/2.jpg", "https://files.test/1.jpg"]);
   });
 

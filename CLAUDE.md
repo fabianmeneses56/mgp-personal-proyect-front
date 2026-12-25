@@ -179,6 +179,11 @@ npm run dev                        # also: build, lint, typecheck, test (Vitest)
 - Body photos go in `photos` (repeated, 10 per request) and are removed with
   `removePhotos` (`PATCH` only). Always pass them through `src/helpers/shrink-photo.ts`
   first: it is what strips the GPS location, the backend does not.
+- `/comparar?tipo=&a=&b=` shows the same kind of PDF, or the photos, of two records side
+  by side. The comparison lives in the URL and `pick-comparison.ts` fills in whatever is
+  missing or invalid. Phones can't embed PDFs, so there each side links to its file
+  (`PdfFrame`). See `specs/18-web-comparar-y-visor-fotos.md`.
+- Photos open in `PhotoViewer` (full screen, own `<dialog>`), never in a new tab.
 - Record dates are `"YYYY-MM-DD"` strings. Use `src/helpers/dates.ts`, never
   `new Date("YYYY-MM-DD")`, which shows the previous day in the Americas.
 - `/api` is always same-origin, so CORS never shows up: Vite proxies it in development
