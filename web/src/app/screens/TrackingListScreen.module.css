@@ -12,6 +12,10 @@
   color: var(--color-text-muted);
 }
 
+.listTitle {
+  margin-bottom: 14px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

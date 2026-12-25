@@ -23,6 +23,8 @@ con comentarios.
 - Crear, editar y eliminar registros. Solo la fecha es obligatoria.
 - Ver los PDF dentro de la página, o en otra pestaña desde el celular.
 - Fotos del cuerpo: agregar varias, quitarlas y verlas en el detalle.
+- InBody en la portada: un cuerpo de músculo y otro de grasa con los valores de cada
+  zona, y la gráfica del historial de composición corporal.
 - Los colores y la tipografía de la app, en claro y oscuro según el sistema.
 - `constants/palette.ts`: la paleta se separa de `constants/theme.ts` para que la
   web pueda compararse con ella sin cargar `react-native`.
@@ -30,7 +32,7 @@ con comentarios.
 ### No incluye
 
 - Roles, registro de cuentas nuevas y recuperación de contraseña.
-- Leer los datos del InBody o hacer gráficas a partir del PDF.
+- Leer los datos del InBody a partir del PDF: el usuario los escribe a mano.
 - Mostrar el seguimiento en la app móvil.
 - Publicar la web en un hosting.
 
@@ -55,7 +57,26 @@ interface TrackingRecord {
   comments: string;
   files: Record<TrackingFileKind, TrackingFile | null>;
   photos: TrackingPhoto[]; // en el orden guardado
+  inbodyValues: InbodyValues | null;
 }
+
+// Valores copiados de la hoja del InBody. null = dato sin escribir
+interface InbodyValues {
+  weight: number | null; // kg
+  muscleMass: number | null; // kg
+  bodyFatPercentage: number | null;
+  lean: InbodySegments;
+  fat: InbodySegments;
+}
+
+type InbodySegments = Record<
+  "leftArm" | "rightArm" | "leftLeg" | "rightLeg" | "trunk",
+  {
+    kg: number | null;
+    percent: number | null;
+    level: "low" | "normal" | "high" | null;
+  }
+>;
 
 interface TrackingRecordInput {
   date: string;
@@ -64,6 +85,7 @@ interface TrackingRecordInput {
   files: Partial<Record<TrackingFileKind, File | null>>;
   newPhotos: File[];
   removedPhotoIds: string[]; // solo al editar
+  inbodyValues?: InbodyValues | null; // ausente = sin cambios · null = quitar
 }
 ```
 
@@ -75,7 +97,7 @@ comentario; la conversión está en `web/src/core/tracking/tracking-record.mappe
 | Ruta                    | Pantalla                                         |
 | ----------------------- | ------------------------------------------------ |
 | `/login`                | Ingreso. Después vuelve a la página solicitada   |
-| `/`                     | Historial                                        |
+| `/`                     | Último InBody, su gráfica e historial            |
 | `/registros/nuevo`      | Crear                                            |
 | `/registros/:id`        | Detalle, visor de PDF y eliminar                 |
 | `/registros/:id/editar` | Editar                                           |
@@ -102,6 +124,13 @@ comentario; la conversión está en `web/src/core/tracking/tracking-record.mappe
   no llega al límite de 5 MB y pierde la ubicación GPS, que el backend no elimina.
 - **Sí:** las fotos se procesan una por una, para no agotar la memoria de un celular. Si
   una no se puede leer, las demás se agregan igual.
+- **Sí:** los valores del InBody se escriben a mano. El PDF es una foto de la hoja, sin
+  texto. **No:** leerla con IA, porque enviaría datos de salud a un tercero, ni con OCR,
+  porque falla con fotos torcidas o con sombras.
+- **Sí:** cada zona del cuerpo tiene un solo color, aunque se dibujen sus músculos: el
+  InBody mide 5 zonas, no músculos. El color es la evaluación que trae la hoja; la web no
+  la calcula.
+- **Sí:** la gráfica usa la fecha del registro y muestra todos los que tienen valores.
 
 ## Riesgos
 
@@ -132,6 +161,7 @@ del usuario autenticado.
 | `comments`                  | Opcional          | Opcional; vacío lo borra               |
 | `diet`, `inbody`, `routine` | Opcionales        | Opcionales; reemplazan al anterior     |
 | `removeFiles`               | No se acepta (400)| Opcional; p. ej. `diet,routine`        |
+| `inbodyValues` (JSON)       | Opcional          | Opcional; vacío los borra              |
 | `photos` (una vez por foto) | Opcional          | Opcional; se añaden al final           |
 | `removePhotos`              | No se acepta (400)| Opcional; `id1,id2`                    |
 

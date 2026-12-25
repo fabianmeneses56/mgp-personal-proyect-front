@@ -17,6 +17,7 @@ const record = (
     routine: files.routine ? file : null,
   },
   photos: photos ? [{ id: "p", url: "https://files.test/p.jpg" }] : [],
+  inbodyValues: null,
 });
 
 // Most recent first, as the backend sends them.

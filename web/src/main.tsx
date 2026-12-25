@@ -1,5 +1,6 @@
 import "@fontsource-variable/hanken-grotesk";
 import "@/presentation/theme/tokens.css";
+import "@/presentation/theme/inbody.css";
 import "@/presentation/theme/global.css";
 
 import { QueryClientProvider } from "@tanstack/react-query";

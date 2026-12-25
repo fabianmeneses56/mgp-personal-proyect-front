@@ -1,5 +1,11 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MockAdapter from "axios-mock-adapter";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -10,6 +16,7 @@ import { shrinkPhoto } from "@/helpers/shrink-photo";
 import { tokenStorage } from "@/helpers/token-storage";
 import { useAuthStore } from "@/presentation/auth/store/useAuthStore";
 import { queryClient } from "@/presentation/common/query-client";
+import { inbodyValues } from "@/test/inbody-values";
 import { routes } from "../router";
 
 // jsdom can't decode images. Its own test covers it.
@@ -34,6 +41,7 @@ const record = {
   comments: null,
   files: { diet: null, inbody: null, routine: null },
   photos: [],
+  inbodyValues: null,
 };
 const file = (name: string) => ({
   url: `https://files.test/${name}`,
@@ -329,5 +337,134 @@ describe("tracking", () => {
     api.onGet("/tracking-records/nope").reply(400);
     renderAt("/registros/nope");
     await screen.findByText("Este registro no existe");
+  });
+});
+
+describe("InBody", () => {
+  const inbodyPdf = { ...record.files, inbody: file("i.pdf") };
+  const inHome = (name: string) =>
+    within(screen.getByRole("region", { name }));
+
+  it("shows the latest values by body part, and every test in the history", async () => {
+    api.onGet("/tracking-records").reply(200, [
+      { ...record, id: "r3", date: "2026-12-20" },
+      { ...record, id: "r2", date: "2026-12-18", inbodyValues },
+      {
+        ...record,
+        inbodyValues: { ...inbodyValues, weight: 80, muscleMass: null },
+      },
+    ]);
+    renderAt("/");
+
+    const muscle = within(await screen.findByRole("region", { name: "Músculo" }));
+    expect(muscle.getByText("27.3 kg")).toBeInTheDocument();
+    expect(muscle.getByText("106.7%")).toBeInTheDocument();
+    expect(muscle.getByText("Sin datos")).toBeInTheDocument();
+    expect(inHome("Grasa").getByText("286.8%")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Editar valores" })).toHaveAttribute(
+      "href",
+      "/registros/r2/editar#inbody",
+    );
+
+    // Oldest first, as on the sheet.
+    const rows = within(screen.getByRole("table"))
+      .getAllByRole("row")
+      .map((row) => row.textContent);
+    expect(rows.slice(1)).toEqual([
+      "1 dic 202680.0Sin datos26.0",
+      "18 dic 202678.532.726.0",
+    ]);
+    expect(screen.getByText("−1.5 kg desde el anterior")).toBeInTheDocument();
+  });
+
+  it("asks for the values of an InBody newer than the ones shown", async () => {
+    api.onGet("/tracking-records").reply(200, [
+      { ...record, id: "r2", date: "2026-12-18", files: inbodyPdf },
+      { ...record, inbodyValues },
+    ]);
+    renderAt("/");
+
+    await screen.findByText(/El InBody del 18 dic 2026/);
+    expect(
+      screen.getByRole("link", { name: "Agregar valores" }),
+    ).toHaveAttribute("href", "/registros/r2/editar#inbody");
+  });
+
+  it("does not ask for the values of an older InBody", async () => {
+    api.onGet("/tracking-records").reply(200, [
+      { ...record, id: "r2", date: "2026-12-18", inbodyValues },
+      { ...record, files: inbodyPdf },
+    ]);
+    renderAt("/");
+
+    await screen.findByRole("link", { name: "Editar valores" });
+    expect(
+      screen.queryByRole("link", { name: "Agregar valores" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("saves the values typed for each zone and shows them", async () => {
+    api.onPost("/tracking-records").reply(201, { ...record, inbodyValues });
+    api.onGet("/tracking-records/r1").reply(200, { ...record, inbodyValues });
+    renderAt("/registros/nuevo");
+
+    // Choosing the PDF is what brings up the fields.
+    expect(screen.queryByLabelText("Peso (kg)")).not.toBeInTheDocument();
+    await userEvent.upload(screen.getByLabelText("PDF de InBody"), pdf("i.pdf"));
+    await userEvent.type(screen.getByLabelText("Peso (kg)"), "78,5");
+    await userEvent.type(screen.getByLabelText("Grasa, tronco (kg)"), "11.5");
+    await userEvent.selectOptions(
+      screen.getByLabelText("Grasa, tronco (evaluación)"),
+      "Alto",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await screen.findByRole("heading", { name: "1 dic 2026" });
+    const sent = JSON.parse(api.history.post[0].data.get("inbodyValues"));
+    expect(sent).toMatchObject({ weight: 78.5, muscleMass: null });
+    expect(sent.fat.trunk).toEqual({ kg: 11.5, percent: null, level: "high" });
+    expect(inHome("Grasa").getByText("11.5 kg")).toBeInTheDocument();
+  });
+
+  it("points at the value that is not a number instead of saving", async () => {
+    renderAt("/registros/nuevo");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Agregar valores" }),
+    );
+    const arm = screen.getByLabelText("Músculo, brazo izquierdo (kg)");
+    await userEvent.type(arm, "3.4.8");
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect(arm).toHaveFocus();
+    expect(arm).toBeInvalid();
+    expect(screen.getByRole("alert")).toHaveTextContent(/valores marcados/);
+    expect(api.history.post).toHaveLength(0);
+  });
+
+  it("sends the values on edit only when they changed, and empty to clear them", async () => {
+    const saved = {
+      ...record,
+      inbodyValues,
+    };
+    api.onGet("/tracking-records/r1").reply(200, saved);
+    api.onPatch("/tracking-records/r1").reply(200, saved);
+    const router = renderAt("/registros/r1/editar");
+
+    await screen.findByLabelText("Peso (kg)");
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    await screen.findByRole("heading", { name: "1 dic 2026" });
+    expect(api.history.patch[0].data.has("inbodyValues")).toBe(false);
+
+    await router.navigate("/registros/r1/editar");
+    await screen.findByLabelText("Peso (kg)");
+    for (const input of screen.getAllByLabelText(/\((kg|%)\)$/)) {
+      fireEvent.change(input, { target: { value: "" } });
+    }
+    for (const select of screen.getAllByLabelText(/\(evaluación\)$/)) {
+      fireEvent.change(select, { target: { value: "" } });
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    await screen.findByRole("heading", { name: "1 dic 2026" });
+    expect(api.history.patch[1].data.get("inbodyValues")).toBe("");
   });
 });

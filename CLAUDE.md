@@ -152,7 +152,8 @@ removed in spec 14 and is recoverable from git history.
 ## Web app (`web/`)
 
 A separate Vite + React + TypeScript project (not Expo Web) where the user keeps a
-monthly follow-up: date, diet / InBody / routine PDFs, body photos and comments. It signs in with
+monthly follow-up: date, diet / InBody / routine PDFs, InBody values, body photos and
+comments. It signs in with
 the same account as the mobile app but shows none of its workout data. See
 `specs/17-version-web-seguimiento.md`.
 
@@ -179,6 +180,11 @@ npm run dev                        # also: build, lint, typecheck, test (Vitest)
 - Body photos go in `photos` (repeated, 10 per request) and are removed with
   `removePhotos` (`PATCH` only). Always pass them through `src/helpers/shrink-photo.ts`
   first: it is what strips the GPS location, the backend does not.
+- InBody values (`inbodyValues`) are typed by hand in the record form, never read from the
+  PDF. They travel as a JSON field; the web sends it only when it changed, and empty to
+  clear it. `src/presentation/tracking/components/inbody/` holds the body, the history
+  chart and the inputs; its colors are in `src/presentation/theme/inbody.css` because
+  they don't exist in the mobile palette.
 - `/comparar?tipo=&a=&b=` shows the same kind of PDF, or the photos, of two records side
   by side. The comparison lives in the URL and `pick-comparison.ts` fills in whatever is
   missing or invalid. Phones can't embed PDFs, so there each side links to its file

@@ -1,5 +1,5 @@
-import { FormEvent, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router";
 
 import RecordLoader from "@/app/RecordLoader";
 import {
@@ -12,8 +12,10 @@ import {
 import { isValidDate, todayAsDateString } from "@/helpers/dates";
 import { Button, ButtonLink } from "@/presentation/common/components/Button";
 import InlineError from "@/presentation/common/components/InlineError";
+import InbodyFields from "@/presentation/tracking/components/inbody/InbodyFields";
 import PdfField from "@/presentation/tracking/components/PdfField";
 import PhotosField from "@/presentation/tracking/components/PhotosField";
+import { useInbodyForm } from "@/presentation/tracking/hooks/useInbodyForm";
 import { usePhotoChanges } from "@/presentation/tracking/hooks/usePhotoChanges";
 import { useSaveTrackingRecord } from "@/presentation/tracking/hooks/useTrackingMutations";
 import styles from "./TrackingFormScreen.module.css";
@@ -28,7 +30,18 @@ const RecordForm = ({ record }: { record?: TrackingRecord }) => {
   // Only what changed: a kind that is not here keeps its current PDF.
   const [files, setFiles] = useState<TrackingRecordInput["files"]>({});
   const photos = usePhotoChanges(record?.photos);
+  const inbody = useInbodyForm(record?.inbodyValues ?? null);
+  // "#inbody" in the URL: the user came to type the values.
+  const isForInbody = useLocation().hash === "#inbody";
+  const [showsInbody, setShowsInbody] = useState(
+    isForInbody || Boolean(record?.files.inbody || record?.inbodyValues),
+  );
+  const inbodySection = useRef<HTMLFieldSetElement>(null);
   const [dateError, setDateError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isForInbody) inbodySection.current?.scrollIntoView();
+  }, [isForInbody]);
 
   const title = record ? "Editar registro" : "Nuevo registro";
 
@@ -47,6 +60,12 @@ const RecordForm = ({ record }: { record?: TrackingRecord }) => {
       return;
     }
     setDateError(null);
+
+    const { invalid, inbodyValues } = inbody.validate();
+    if (invalid.length) {
+      document.getElementById(invalid[0])?.focus();
+      return;
+    }
     save.mutate(
       {
         date,
@@ -54,6 +73,7 @@ const RecordForm = ({ record }: { record?: TrackingRecord }) => {
         files,
         newPhotos: photos.newPhotos,
         removedPhotoIds: photos.removedPhotoIds,
+        inbodyValues,
       },
       {
         onSuccess: ({ id }) => navigate(`/registros/${id}`, { replace: true }),
@@ -91,11 +111,25 @@ const RecordForm = ({ record }: { record?: TrackingRecord }) => {
               label={TRACKING_FILE_LABELS[kind]}
               fileName={getFileName(kind)}
               disabled={save.isPending}
-              onChange={(file) =>
-                setFiles((current) => ({ ...current, [kind]: file }))
-              }
+              onChange={(file) => {
+                setFiles((current) => ({ ...current, [kind]: file }));
+                if (kind === "inbody" && file) setShowsInbody(true);
+              }}
             />
           ))}
+        </fieldset>
+
+        <fieldset ref={inbodySection} className={styles.fileList}>
+          <legend className={styles.label}>
+            Valores del InBody (opcionales)
+          </legend>
+          {showsInbody ? (
+            <InbodyFields form={inbody} disabled={save.isPending} />
+          ) : (
+            <Button variant="secondary" onClick={() => setShowsInbody(true)}>
+              Agregar valores
+            </Button>
+          )}
         </fieldset>
 
         <fieldset className={styles.fileList}>

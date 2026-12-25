@@ -18,6 +18,7 @@ export const toFormData = ({
   date,
   files,
   newPhotos,
+  inbodyValues,
 }: TrackingRecordInput): FormData => {
   const form = new FormData();
   form.append("date", date);
@@ -27,5 +28,12 @@ export const toFormData = ({
     if (file) form.append(kind, file);
   }
   for (const photo of newPhotos) form.append("photos", photo);
+  // An empty text is what removes them.
+  if (inbodyValues !== undefined) {
+    form.append(
+      "inbodyValues",
+      inbodyValues ? JSON.stringify(inbodyValues) : "",
+    );
+  }
   return form;
 };
