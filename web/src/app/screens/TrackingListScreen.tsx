@@ -14,6 +14,7 @@ import {
   LoadingState,
 } from "@/presentation/common/components/States";
 import InbodySummary from "@/presentation/tracking/components/inbody/InbodySummary";
+import LatestDietLink from "@/presentation/tracking/components/LatestDietLink";
 import { useTrackingRecords } from "@/presentation/tracking/hooks/useTrackingRecords";
 import styles from "./TrackingListScreen.module.css";
 
@@ -88,6 +89,11 @@ const TrackingListScreen = () => {
             Dieta, InBody y rutina de cada mes.
           </p>
         </div>
+        {records && (
+          <div className={styles.shortcut}>
+            <LatestDietLink records={records} />
+          </div>
+        )}
         <div className={styles.actions}>
           {records && records.length > 1 && (
             <ButtonLink to="/comparar" variant="secondary">

@@ -138,7 +138,9 @@ describe("tracking", () => {
     );
 
     await userEvent.click(screen.getByRole("link", { name: /Tu seguimiento/ }));
-    expect(await screen.findByText("1 dic 2026")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", { name: /^1 dic 2026/ }),
+    ).toHaveAttribute("href", "/registros/r1");
     expect(router.state.location.pathname).toBe("/");
   });
 
@@ -337,6 +339,37 @@ describe("tracking", () => {
     api.onGet("/tracking-records/nope").reply(400);
     renderAt("/registros/nope");
     await screen.findByText("Este registro no existe");
+  });
+});
+
+describe("diet shortcut", () => {
+  const withDiet = (name: string) => ({ ...record.files, diet: file(name) });
+
+  it("opens the latest diet, before anything else on the home", async () => {
+    api.onGet("/tracking-records").reply(200, [
+      { ...record, id: "r3", date: "2026-12-20" },
+      { ...record, id: "r2", date: "2026-12-18", files: withDiet("new.pdf") },
+      { ...record, files: withDiet("old.pdf") },
+    ]);
+    renderAt("/");
+
+    const shortcut = await screen.findByRole("link", { name: /Ver mi dieta/ });
+    expect(shortcut).toHaveAttribute("href", "https://files.test/new.pdf");
+    expect(shortcut).toHaveAttribute("target", "_blank");
+    expect(shortcut).toHaveTextContent("18 dic 2026");
+    expect(within(screen.getByRole("main")).getAllByRole("link")[0]).toBe(
+      shortcut,
+    );
+  });
+
+  it("is not shown when no record has a diet", async () => {
+    api.onGet("/tracking-records").reply(200, [record]);
+    renderAt("/");
+
+    await screen.findByRole("heading", { name: "Registros" });
+    expect(
+      screen.queryByRole("link", { name: /Ver mi dieta/ }),
+    ).not.toBeInTheDocument();
   });
 });
 
