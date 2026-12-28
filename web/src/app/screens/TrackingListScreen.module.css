@@ -1,10 +1,19 @@
 .header {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
   margin-bottom: 24px;
+}
+
+/* Second in the markup, so on phones it comes before the buttons. */
+.shortcut {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.shortcut:empty {
+  display: none;
 }
 
 .subtitle {
@@ -98,4 +107,14 @@
   border-radius: 50%;
   background: var(--color-background);
   color: var(--color-text-faint);
+}
+
+@media (max-width: 599px) {
+  .header {
+    grid-template-columns: 1fr;
+  }
+
+  .shortcut {
+    grid-row: auto;
+  }
 }
