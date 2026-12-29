@@ -190,7 +190,9 @@ npm run dev                        # also: build, lint, typecheck, test (Vitest)
   missing or invalid. Phones can't embed PDFs, so there each side links to its file
   (`PdfFrame`). See `specs/18-web-comparar-y-visor-fotos.md`.
 - The portions list on the home is a fixed PDF in the R2 bucket, not backend data: its URL
-  is `PORTIONS_PDF_URL` in `TrackingListScreen.tsx`. Don't commit the PDF (third-party
+  is `PORTIONS_PDF_URL` in `TrackingListScreen.tsx`, built on `VITE_BUCKET_URL` (the
+  bucket's public URL, kept out of the repo: `.env.development` locally, `web/.env` on the
+  VPS, where `docker compose` refuses to run without it). Don't commit the PDF (third-party
   material, public repo). See `specs/20-web-listas-de-porciones.md`.
 - Photos open in `PhotoViewer` (full screen, own `<dialog>`), never in a new tab.
 - Record dates are `"YYYY-MM-DD"` strings. Use `src/helpers/dates.ts`, never

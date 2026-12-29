@@ -24,7 +24,11 @@ export default defineConfig(({ mode }) => {
       environment: "jsdom",
       setupFiles: "./src/test/setup.ts",
       // Fixed, west of UTC: catches dates that shift a day when parsed as UTC.
-      env: { TZ: "America/Bogota", VITE_API_URL: "/api" },
+      env: {
+        TZ: "America/Bogota",
+        VITE_API_URL: "/api",
+        VITE_BUCKET_URL: "https://bucket.test",
+      },
       restoreMocks: true,
     },
   };

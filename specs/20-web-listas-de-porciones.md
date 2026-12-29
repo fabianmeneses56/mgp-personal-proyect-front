@@ -18,7 +18,8 @@ la última dieta.
 ## Decisiones
 
 - **Sí:** el PDF está en el bucket de R2 y la web tiene su dirección fija
-  (`PORTIONS_PDF_URL` en `TrackingListScreen.tsx`), porque no cambia. Para actualizarlo se
+  (`PORTIONS_PDF_URL` en `TrackingListScreen.tsx`), porque no cambia. La dirección del
+  bucket sale de `VITE_BUCKET_URL`: en el VPS, de `web/.env`. Para actualizarlo se
   reemplaza el archivo en R2 con el mismo nombre, sin desplegar.
 - **No:** subir el PDF a git, porque es material de un tercero y el repositorio es público.
 - **No:** gestionarlo desde el backend o permitir subirlo desde la web; no hace falta para

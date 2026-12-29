@@ -385,7 +385,7 @@ describe("portions shortcut", () => {
     expect(shortcut).toHaveAttribute("target", "_blank");
     expect(shortcut).toHaveAttribute(
       "href",
-      expect.stringMatching(/^https:.*\/Listas_Porciones\.pdf$/),
+      "https://bucket.test/tracking-records/Listas_Porciones.pdf",
     );
   });
 

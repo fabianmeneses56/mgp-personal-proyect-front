@@ -1,10 +1,14 @@
 # Web de seguimiento. Uso, desde web/: docker compose up -d --build
+# Necesita un web/.env con VITE_BUCKET_URL (ver .env.example).
 # Caddy (en mgp-app-backend) publica seguimiento.{$DOMAIN} -> mgp-web:80 por la red externa "edge".
 name: mgp-web
 
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_BUCKET_URL: ${VITE_BUCKET_URL:?falta en web/.env}
     image: mgp-web
     restart: unless-stopped
     expose:
