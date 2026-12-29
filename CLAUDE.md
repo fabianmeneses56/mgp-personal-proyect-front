@@ -190,8 +190,9 @@ npm run dev                        # also: build, lint, typecheck, test (Vitest)
   missing or invalid. Phones can't embed PDFs, so there each side links to its file
   (`PdfFrame`). See `specs/18-web-comparar-y-visor-fotos.md`.
 - The portions list on the home is a fixed file, `web/public/listas-de-porciones.pdf`, not
-  backend data. It is git-ignored (third-party material, public repo): copy it by hand to
-  the VPS before building, or the card opens the app instead of the PDF. See
+  backend data. It is not in the repo and must not be committed (third-party material,
+  public repo); nothing in `.gitignore` covers it, so watch out with `git add .`. Without
+  the file in place at build time, the card opens the app instead of the PDF. See
   `specs/20-web-listas-de-porciones.md`.
 - Photos open in `PhotoViewer` (full screen, own `<dialog>`), never in a new tab.
 - Record dates are `"YYYY-MM-DD"` strings. Use `src/helpers/dates.ts`, never
