@@ -373,6 +373,32 @@ describe("diet shortcut", () => {
   });
 });
 
+describe("portions shortcut", () => {
+  const findShortcut = () =>
+    screen.findByRole("link", { name: /Listas de porciones/ });
+
+  it("opens the PDF bundled with the web", async () => {
+    api.onGet("/tracking-records").reply(200, []);
+    renderAt("/");
+
+    const shortcut = await findShortcut();
+    expect(shortcut).toHaveAttribute("target", "_blank");
+    // The file itself is not in git, so CI can't check that it exists.
+    expect(shortcut).toHaveAttribute("href", "/listas-de-porciones.pdf");
+  });
+
+  it("stays when the records can't be loaded", async () => {
+    api.onGet("/tracking-records").reply(500);
+    renderAt("/");
+
+    // The query retries once, after a second.
+    await screen.findByText("No pudimos cargar tu seguimiento.", undefined, {
+      timeout: 3000,
+    });
+    expect(await findShortcut()).toBeInTheDocument();
+  });
+});
+
 describe("InBody", () => {
   const inbodyPdf = { ...record.files, inbody: file("i.pdf") };
   const inHome = (name: string) =>
