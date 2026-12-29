@@ -24,6 +24,10 @@ import PdfShortcut from "@/presentation/tracking/components/PdfShortcut";
 import { useTrackingRecords } from "@/presentation/tracking/hooks/useTrackingRecords";
 import styles from "./TrackingListScreen.module.css";
 
+// Never changes, so it is a fixed file in the R2 bucket and not backend data.
+const PORTIONS_PDF_URL =
+  "https://pub-2472e7a509634f949104db12e1c0cc3c.r2.dev/tracking-records/Listas_Porciones.pdf";
+
 const RecordCard = ({ record }: { record: TrackingRecord }) => (
   <Link to={`/registros/${record.id}`} className={styles.card}>
     <div className={styles.info}>
@@ -100,7 +104,7 @@ const TrackingListScreen = () => {
           <PdfShortcut
             title="Listas de porciones"
             detail="Equivalencias por alimento"
-            url="/listas-de-porciones.pdf"
+            url={PORTIONS_PDF_URL}
             icon={IoScaleOutline}
           />
         </div>

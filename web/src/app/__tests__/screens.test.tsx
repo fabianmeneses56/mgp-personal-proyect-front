@@ -377,14 +377,16 @@ describe("portions shortcut", () => {
   const findShortcut = () =>
     screen.findByRole("link", { name: /Listas de porciones/ });
 
-  it("opens the PDF bundled with the web", async () => {
+  it("opens the fixed PDF, even without records", async () => {
     api.onGet("/tracking-records").reply(200, []);
     renderAt("/");
 
     const shortcut = await findShortcut();
     expect(shortcut).toHaveAttribute("target", "_blank");
-    // The file itself is not in git, so CI can't check that it exists.
-    expect(shortcut).toHaveAttribute("href", "/listas-de-porciones.pdf");
+    expect(shortcut).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^https:.*\/Listas_Porciones\.pdf$/),
+    );
   });
 
   it("stays when the records can't be loaded", async () => {

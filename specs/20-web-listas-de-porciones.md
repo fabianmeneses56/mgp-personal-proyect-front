@@ -17,12 +17,10 @@ la última dieta.
 
 ## Decisiones
 
-- **Sí:** el PDF va dentro de la web (`web/public/listas-de-porciones.pdf`), porque no
-  cambia. Para actualizarlo se reemplaza el archivo y se despliega.
+- **Sí:** el PDF está en el bucket de R2 y la web tiene su dirección fija
+  (`PORTIONS_PDF_URL` en `TrackingListScreen.tsx`), porque no cambia. Para actualizarlo se
+  reemplaza el archivo en R2 con el mismo nombre, sin desplegar.
 - **No:** subir el PDF a git, porque es material de un tercero y el repositorio es público.
-  Se copia a mano al VPS, en esa misma ruta, antes de construir la imagen. Si falta, la
-  tarjeta abre la propia web en vez del PDF.
-- **No:** guardarlo en el backend o permitir subirlo desde la web; no hace falta para un
-  archivo fijo.
-- **A tener en cuenta:** al ser un archivo estático, se abre sin iniciar sesión si se
-  conoce la dirección.
+- **No:** gestionarlo desde el backend o permitir subirlo desde la web; no hace falta para
+  un archivo fijo.
+- **A tener en cuenta:** la dirección es pública: se abre sin iniciar sesión.
