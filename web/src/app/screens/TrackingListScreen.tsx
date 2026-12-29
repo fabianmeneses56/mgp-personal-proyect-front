@@ -1,4 +1,9 @@
-import { IoAdd, IoChevronForward, IoGitCompareOutline } from "react-icons/io5";
+import {
+  IoAdd,
+  IoChevronForward,
+  IoGitCompareOutline,
+  IoScaleOutline,
+} from "react-icons/io5";
 import { Link } from "react-router";
 
 import {
@@ -15,8 +20,12 @@ import {
 } from "@/presentation/common/components/States";
 import InbodySummary from "@/presentation/tracking/components/inbody/InbodySummary";
 import LatestDietLink from "@/presentation/tracking/components/LatestDietLink";
+import PdfShortcut from "@/presentation/tracking/components/PdfShortcut";
 import { useTrackingRecords } from "@/presentation/tracking/hooks/useTrackingRecords";
 import styles from "./TrackingListScreen.module.css";
+
+// Never changes, so it is a fixed file in the R2 bucket and not backend data.
+const PORTIONS_PDF_URL = `${import.meta.env.VITE_BUCKET_URL}/tracking-records/Listas_Porciones.pdf`;
 
 const RecordCard = ({ record }: { record: TrackingRecord }) => (
   <Link to={`/registros/${record.id}`} className={styles.card}>
@@ -89,11 +98,15 @@ const TrackingListScreen = () => {
             Dieta, InBody y rutina de cada mes.
           </p>
         </div>
-        {records && (
-          <div className={styles.shortcut}>
-            <LatestDietLink records={records} />
-          </div>
-        )}
+        <div className={styles.shortcuts}>
+          {records && <LatestDietLink records={records} />}
+          <PdfShortcut
+            title="Listas de porciones"
+            detail="Equivalencias por alimento"
+            url={PORTIONS_PDF_URL}
+            icon={IoScaleOutline}
+          />
+        </div>
         <div className={styles.actions}>
           {records && records.length > 1 && (
             <ButtonLink to="/comparar" variant="secondary">

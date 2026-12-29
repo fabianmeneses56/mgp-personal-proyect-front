@@ -373,6 +373,34 @@ describe("diet shortcut", () => {
   });
 });
 
+describe("portions shortcut", () => {
+  const findShortcut = () =>
+    screen.findByRole("link", { name: /Listas de porciones/ });
+
+  it("opens the fixed PDF, even without records", async () => {
+    api.onGet("/tracking-records").reply(200, []);
+    renderAt("/");
+
+    const shortcut = await findShortcut();
+    expect(shortcut).toHaveAttribute("target", "_blank");
+    expect(shortcut).toHaveAttribute(
+      "href",
+      "https://bucket.test/tracking-records/Listas_Porciones.pdf",
+    );
+  });
+
+  it("stays when the records can't be loaded", async () => {
+    api.onGet("/tracking-records").reply(500);
+    renderAt("/");
+
+    // The query retries once, after a second.
+    await screen.findByText("No pudimos cargar tu seguimiento.", undefined, {
+      timeout: 3000,
+    });
+    expect(await findShortcut()).toBeInTheDocument();
+  });
+});
+
 describe("InBody", () => {
   const inbodyPdf = { ...record.files, inbody: file("i.pdf") };
   const inHome = (name: string) =>
